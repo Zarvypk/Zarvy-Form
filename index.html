@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZARVY Address Form</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+  --accent:#000;
+  --bg-light:#f8f8f8;
+  --radius:16px;
+  --shadow:0 8px 26px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+  background:linear-gradient(135deg,#eaeaea,#fafafa);
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;margin:0;padding:20px;
+}
+.container{
+  background:#fff;border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:36px 28px;width:100%;max-width:420px;
+  animation:pop .6s ease;
+}
+@keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+img.logo{
+  width:100px;height:100px;border-radius:14px;object-fit:cover;
+  display:block;margin:0 auto 12px;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+h1{text-align:center;color:var(--accent);margin-bottom:24px;font-size:22px;}
+.field{position:relative;margin-bottom:20px;text-align:left;}
+input,textarea{
+  width:100%;padding:14px 12px;border:1px solid #ccc;border-radius:10px;
+  background:var(--bg-light);font-size:15px;transition:.2s;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 8px rgba(0,0,0,.1);}
+label{
+  position:absolute;top:11px;left:12px;font-size:13px;color:#666;
+  pointer-events:none;transition:.2s;
+}
+input:focus+label,input:not(:placeholder-shown)+label,
+textarea:focus+label,textarea:not(:placeholder-shown)+label{
+  top:-9px;left:10px;font-size:11px;background:#fff;color:var(--accent);padding:0 4px;
+}
+.row{display:flex;gap:12px;}
+.row .field{flex:1;}
+button{
+  width:100%;padding:13px;border:none;border-radius:10px;
+  background:linear-gradient(90deg,#000,#333);color:#fff;
+  font-weight:600;cursor:pointer;transition:.3s;font-size:15px;
+}
+button:hover{background:linear-gradient(90deg,#111,#000);transform:translateY(-2px);}
+.note{text-align:center;font-size:12px;color:#666;margin-top:10px;}
+#previewCard{
+  width:700px;max-width:100%;
+  background:#fff;padding:30px;border-radius:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+#previewHeader{display:flex;align-items:center;justify-content:center;
+  border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:12px;}
+#previewHeader img{width:70px;height:70px;border-radius:8px;object-fit:cover;margin-right:12px;}
+#previewHeader h2{margin:0;font-size:20px;color:#000;}
+#previewCard .line{margin:8px 0;color:#111;font-size:15px;}
+@media(max-width:480px){.container{padding:28px 20px;}.row{flex-direction:column;}}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <img src="Zarvy.jpg" class="logo" alt="ZARVY Logo">
+  <h1>ZARVY Address Form</h1>
+
+  <form onsubmit="return false;">
+    <div class="field">
+      <input id="name" type="text" placeholder=" " required>
+      <label for="name">Full Name</label>
+    </div>
+    <div class="field">
+      <input id="contact" type="tel" placeholder=" " required>
+      <label for="contact">Contact Number</label>
+    </div>
+    <div class="field">
+      <textarea id="address" rows="3" placeholder=" " required></textarea>
+      <label for="address">Address</label>
+    </div>
+    <div class="row">
+      <div class="field">
+        <input id="city" type="text" placeholder=" " required>
+        <label for="city">City</label>
+      </div>
+      <div class="field">
+        <input id="postal" type="text" placeholder=" " required>
+        <label for="postal">Postal Code</label>
+      </div>
+    </div>
+    <button type="button" onclick="downloadAsImage()">📥 Download JPG</button>
+    <p class="note">Fill the form and download your ZARVY receipt 🧾</p>
+  </form>
+</div>
+
+<!-- Hidden preview for JPG -->
+<div id="hiddenPreview" style="position:fixed;left:-9999px;top:-9999px;opacity:0;">
+  <div id="previewCard">
+    <div id="previewHeader">
+      <img src="Zarvy.jpg" alt="ZARVY Logo" id="logoPreview">
+      <h2>ZARVY — Address Details</h2>
+    </div>
+    <div class="line" id="p_name"></div>
+    <div class="line" id="p_contact"></div>
+    <div class="line" id="p_address"></div>
+    <div class="line" id="p_city"></div>
+    <div class="line" id="p_postal"></div>
+    <div class="line" style="margin-top:14px;font-size:13px;color:#444;">
+      <b>Date:</b> <span id="p_date"></span>
+    </div>
+    <div style="text-align:center;margin-top:10px;color:#000;font-weight:600;">
+      Thank you for choosing ZARVY
+    </div>
+  </div>
+</div>
+
+<script>
+function formatDate(){
+  const d=new Date();
+  return d.toLocaleString();
+}
+async function downloadAsImage(){
+  const name=document.getElementById("name").value.trim();
+  const contact=document.getElementById("contact").value.trim();
+  const address=document.getElementById("address").value.trim();
+  const city=document.getElementById("city").value.trim();
+  const postal=document.getElementById("postal").value.trim();
+
+  if(!name||!contact||!address||!city){
+    alert("Please fill all required fields!");return;
+  }
+
+  document.getElementById("p_name").textContent=`Full Name: ${name}`;
+  document.getElementById("p_contact").textContent=`Contact Number: ${contact}`;
+  document.getElementById("p_address").textContent=`Address: ${address}`;
+  document.getElementById("p_city").textContent=`City: ${city}`;
+  document.getElementById("p_postal").textContent=`Postal Code: ${postal}`;
+  document.getElementById("p_date").textContent=formatDate();
+
+  const logo=document.getElementById("logoPreview");
+  await new Promise(res=>{
+    if(logo.complete) res();
+    else logo.onload=logo.onerror=res;
+  });
+
+  const preview=document.getElementById("previewCard");
+  await html2canvas(preview,{scale:2,useCORS:true,backgroundColor:"#ffffff"}).then(canvas=>{
+    const link=document.createElement("a");
+    link.download=`ZARVY-Address-${Date.now()}.jpg`;
+    link.href=canvas.toDataURL("image/jpeg",1.0);
+    link.click();
+  });
+}
+</script>
+</body>
+</html>
